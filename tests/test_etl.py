@@ -41,6 +41,16 @@ def test_extract_records_skips_unparseable_and_blank_name() -> None:
     assert extract_records(rows) == []
 
 
+def test_extract_records_skips_non_finite_amounts() -> None:
+    rows = [
+        {"id": 1, "name": "alice", "amount": "150"},
+        {"id": 2, "name": "bob", "amount": "NaN"},
+        {"id": 3, "name": "carol", "amount": "inf"},
+        {"id": 4, "name": "dave", "amount": float("-inf")},
+    ]
+    assert extract_records(rows) == [Record(id=1, name="alice", amount=150.0)]
+
+
 def test_transform_applies_tax_and_titles_name() -> None:
     out = transform_records([Record(1, "alice", 100.0)], tax_rate=0.18)
     assert out == [Record(1, "Alice", 118.0)]

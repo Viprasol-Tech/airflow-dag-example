@@ -9,6 +9,7 @@ unit-testable offline.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -25,8 +26,9 @@ class Record:
 def extract_records(raw_rows: Iterable[dict[str, object]]) -> list[Record]:
     """Extract well-formed :class:`Record` objects from raw input rows.
 
-    Rows missing the required keys, or with an unparseable ``id``/``amount``, are
-    skipped rather than raising — mirroring a resilient extract task.
+    Rows missing the required keys, with an unparseable ``id``/``amount``, or with a
+    non-finite (``NaN``/``inf``) ``amount`` are skipped rather than raising — mirroring
+    a resilient extract task.
 
     Args:
         raw_rows: An iterable of dict-shaped rows (e.g. parsed from JSON/CSV).
@@ -46,7 +48,7 @@ def extract_records(raw_rows: Iterable[dict[str, object]]) -> list[Record]:
             )
         except (TypeError, ValueError):
             continue
-        if not record.name:
+        if not record.name or not math.isfinite(record.amount):
             continue
         records.append(record)
     return records
